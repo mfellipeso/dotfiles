@@ -1,7 +1,9 @@
 -- Servers installed through :Mason are enabled automatically.
 require("mason").setup()
 require("mason-lspconfig").setup({
-  ensure_installed = { "gopls", "rust_analyzer" },
+  -- Mason builds gopls with the local Go toolchain.
+  ensure_installed = vim.fn.executable("go") == 1 and { "gopls", "rust_analyzer" }
+    or { "rust_analyzer" },
 })
 
 vim.diagnostic.config({ virtual_text = true })

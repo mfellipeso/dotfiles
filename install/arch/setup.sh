@@ -29,7 +29,7 @@ SETUP_SCRIPTS=(
   setup-shell-tools.sh   # nano-syntax
   setup-mise.sh          # mise + tools do mise/config.toml (node, claude, codex, herdr)
   setup-herdr.sh         # precisa do mise
-  setup-nvim.sh          # neovim (LazyVim) + lazygit
+  setup-nvim.sh          # neovim + lazygit
 
   # 4) Rede e segurança
   setup-ufw.sh

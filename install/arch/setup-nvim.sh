@@ -2,10 +2,10 @@
 set -euo pipefail
 
 # =============================================================================
-# NEOVIM (LazyVim) + LAZYGIT  (Arch)
+# NEOVIM + LAZYGIT  (Arch)
 # =============================================================================
 # Configs linkadas via stow: nvim/.config/nvim e lazygit/.config/lazygit.
-# Os plugins são restaurados nas versões do lazy-lock.json.
+# Requer neovim 0.13+. Os plugins vêm do vim.pack, nas versões do nvim-pack-lock.json.
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
@@ -13,10 +13,9 @@ PACKAGES=(
   neovim
   lazygit
   git
-  base-devel       # gcc/make p/ compilar parsers e plugins
-  tree-sitter-cli  # nvim-treesitter
-  ripgrep          # grep do picker
-  fd               # files do picker
+  base-devel       # gcc/make p/ compilar o telescope-fzf-native
+  ripgrep          # grep do telescope
+  fd               # files do telescope
   fzf
   unzip            # mason
   wl-clipboard     # clipboard no Wayland
@@ -31,9 +30,9 @@ info "Verificando symlinks..."
 link_pkg nvim .config/nvim
 link_pkg lazygit .config/lazygit
 
-# --- 3. Plugins (versões do lazy-lock.json) ----------------------------------
-info "Restaurando plugins do LazyVim..."
-nvim --headless "+Lazy! restore" +qa
+# --- 3. Plugins (versões do nvim-pack-lock.json) ------------------------------
+info "Instalando plugins..."
+nvim --headless +qa
 ok "plugins em dia"
 
 ok "Setup do neovim concluído."

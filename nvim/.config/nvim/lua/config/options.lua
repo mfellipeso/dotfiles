@@ -1,17 +1,58 @@
--- Options are automatically loaded before lazy.nvim startup
--- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
--- Add any additional options here
-vim.opt.fixendofline = true
+local opt = vim.o
 
--- Path absoluto
-vim.api.nvim_create_user_command("CopyAbsPath", function()
-  vim.fn.setreg("+", vim.fn.expand("%:p"))
-  vim.notify("Copied absolute path to clipboard!")
-end, {})
+-- Interface
+opt.number = true
+opt.relativenumber = true
+opt.cursorline = true
+opt.signcolumn = "yes"
+-- The status line already shows the mode.
+opt.showmode = false
+opt.scrolloff = 4
+opt.splitright = true
+opt.splitbelow = true
+opt.winborder = "rounded"
+-- Use the terminal's 16 ANSI colors, so the local theme decides the palette.
+opt.termguicolors = false
+vim.cmd.colorscheme("colors")
 
--- Path relativo (sua versão)
-vim.api.nvim_create_user_command("CopyRelPath", function()
-  local rel_path = vim.fn.fnamemodify(vim.fn.expand("%"), ":.")
-  vim.fn.setreg("+", rel_path)
-  vim.notify('Copied relative path "' .. rel_path .. '" to clipboard!')
-end, {})
+-- Indentation
+opt.expandtab = true
+opt.shiftwidth = 2
+opt.tabstop = 2
+
+-- Search
+opt.ignorecase = true
+opt.smartcase = true
+
+-- Editing
+opt.undofile = true
+opt.completeopt = "menuone,noselect,popup"
+
+-- Clipboard over SSH: copy through OSC 52, but paste what Neovim itself copied last.
+-- Most terminals refuse OSC 52 reads, and Neovim would hang waiting for one.
+if vim.env.SSH_CONNECTION then
+  local osc52 = require("vim.ui.clipboard.osc52")
+
+  local copied
+
+  local function copy(reg)
+    local send = osc52.copy(reg)
+    return function(lines, regtype)
+      copied = { lines, regtype }
+      send(lines)
+    end
+  end
+
+  local function paste()
+    -- Nothing copied yet: use the register saved from the previous session.
+    return copied
+      or { vim.fn.split(vim.fn.getreg(""), "\n", true), vim.fn.getregtype(""):sub(1, 1) }
+  end
+
+  vim.g.clipboard = {
+    name = "OSC 52",
+    copy = { ["+"] = copy("+"), ["*"] = copy("*") },
+    paste = { ["+"] = paste, ["*"] = paste },
+  }
+end
+opt.clipboard = "unnamedplus"

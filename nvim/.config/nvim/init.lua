@@ -1,2 +1,7 @@
--- bootstrap lazy.nvim, LazyVim and your plugins
-require("config.lazy")
+vim.g.mapleader = " "
+
+require("config.options")
+require("config.keymaps")
+require("config.plugins")
+require("config.statusline")
+require("config.lsp")
